@@ -125,7 +125,7 @@ Idioma padrão `eng` porque foi o que reproduziu a amostra e seu gabarito.
 `--idioma-ocr por` ou `por+eng` são opções se os pacotes estiverem instalados;
 não foram homologadas nesta execução. As versões dos utilitários/idiomas
 influenciam OCR. O XlsxWriter está fixado à versão usada nos testes; as versões
-dos pacotes de sistema são fixadas diretamente por args do Dockerfile; versões reais de ferramentas registradas na auditoria e diagnóstico.
+dos pacotes de sistema são resolvidas pelo APT durante o build, com atualização dos pacotes disponíveis; as versões efetivas ficam no inventário, na auditoria e no diagnóstico.
 Use `--debug` para traceback técnico. Use `--version` para a versão.
 
 Para o passo a passo com Python 3.15, PATH do Windows, testes offline e teste
@@ -378,12 +378,33 @@ apontamentos e itens remanescentes de produção.
 
 ## 8. Validação de qualidade e CI/CD
 
-`requirements-quality.txt` fixa versões dos utilitários opcionais. Configure
-um repositório GitHub e inclua `.github/workflows/qualidade.yml`: testes,
-coverage.py, verificação Ruff, Bandit, pip-audit, build/usuário não root,
-inventário Docker e Trivy. A CI nunca recebe chave LLM e os containers de
-teste são executados sem rede. Scans de vulnerabilidades podem bloquear a
-pipeline; investigar e atualizar pins e/ou dependências, nunca mascarar achados.
+O workflow `.github/workflows/qualidade.yml` executa testes, coverage.py,
+Ruff, Bandit, pip-audit, build e execução Docker como usuário não root,
+inventário de pacotes e Trivy. A CI nunca recebe chave LLM e os containers
+de teste são executados sem rede.
+
+### Política de segurança: demonstração da PoC versus produção
+
+- **PoC (push/pull request):** o Trivy gera relatório JSON completo de
+  vulnerabilidades, sem filtrar severidade nem disponibilidade de correção.
+  O gate falha diante de achados HIGH/CRITICAL com correção disponível
+  (opção `--ignore-unfixed`) ou segredos HIGH/CRITICAL detectados.
+  Erros de execução do scanner continuam sendo falhas.
+- **Produção:** antes de qualquer promoção, exigir a validação estrita:
+  no GitHub Actions, executar manualmente o workflow com
+  `validar_producao=true`. Esse gate falha para qualquer achado HIGH/CRITICAL,
+  inclusive aqueles sem correção disponível. Não há etapa de deploy neste
+  repositório; a execução manual do gate não constitui aprovação automática
+  nem substitui controles corporativos.
+- **Evidências:** o artefato `docker-evidencias` guarda o relatório
+  `trivy-completo.json`, inventário de pacotes e resultado da extração.
+  O resumo da execução informa os achados HIGH/CRITICAL, com e sem versão
+  corrigida informada. Os achados sem correção não foram resolvidos nem
+  devem ser considerados seguros.
+- As execuções anteriores identificaram vulnerabilidades HIGH/CRITICAL na
+  imagem Debian, mesmo após atualizar os pacotes disponíveis. A variante
+  Alpine avaliada também apresentou divergência de OCR. Preservou-se a
+  imagem Debian validada funcionalmente. Não se afirma ausência de CVEs.
 
 ```bash
 python -m pip install -r requirements-quality.txt
@@ -392,7 +413,9 @@ bandit -r price_extractor extrair.py -ll -ii
 pip-audit -r requirements.txt
 ```
 
-A CI, Ruff/Bandit/pip-audit/Trivy, PowerShell, Docker v4.1.5 e o smoke test real de ponta a ponta da v4.1.5 ainda não foram executados neste ambiente. Não se declara certificação de
-segurança ou build completo reproduzível. A primeira execução da CI deve ser
-analisada e as versões/digests revisadas periodicamente. A imagem Trivy
-também requer homologação em produção.
+A CI anterior validou os testes nas versões Python 3.10 a 3.15, o build e
+a execução Docker offline com 105 registros, Ruff, Bandit e pip-audit.
+A aprovação do gate atualizado depende da sua execução. A imagem base,
+os pacotes e as versões/digests das ferramentas precisam ser revisados
+periodicamente; o scanner Trivy também requer homologação em produção.
+Não se declara certificação de segurança ou build completo reproduzível.
