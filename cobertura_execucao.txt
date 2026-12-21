@@ -1,0 +1,40 @@
+RELATÓRIO DE COBERTURA — aplicação v4.1.5
+Método: sys.settrace + dis (linhas de bytecode)
+Escopo: extrair.py e price_extractor/*.py; testes, fixtures e dependências excluídos
+Testes: 135/135; falhas: 0; erros: 0; ignorados: 0
+Cobertura de linhas: 1567/1686 (92.94%)
+Ramificações: não medidas neste backend
+
+Módulo                                      Executadas  Total       %
+------------------------------------------------------------------------
+extrair.py                                         126    129   97.7%
+  Linhas não executadas: 85, 108, 146
+price_extractor/__init__.py                          2      2  100.0%
+price_extractor/adapter.py                         204    226   90.3%
+  Linhas não executadas: 33, 37, 41, 57, 62, 68, 70, 77, 98, 100, 106, 111, 125, 136, 141, 149, 164, 174, 176, 200, 234, 252
+price_extractor/config.py                           66     67   98.5%
+  Linhas não executadas: 56
+price_extractor/errors.py                           16     16  100.0%
+price_extractor/export.py                          165    169   97.6%
+  Linhas não executadas: 171, 184, 192, 193
+price_extractor/hybrid.py                          213    252   84.5%
+  Linhas não executadas: 66, 81, 85, 94, 100, 102, 103, 112, 136, 140, 144, 151, 166, 168, 174, 175, 179, 186, 187, 188, 189, 190, 196, 197, 198, 199, 200, 201, 202, 203, 204, 215, 216, 217, 224, 225, 226, 244, 293
+price_extractor/llm.py                             135    138   97.8%
+  Linhas não executadas: 191, 199, 202
+price_extractor/model.py                            91    100   91.0%
+  Linhas não executadas: 26, 27, 40, 41, 74, 91, 99, 106, 112
+price_extractor/observability.py                   116    120   96.7%
+  Linhas não executadas: 104, 120, 121, 122
+price_extractor/pipeline.py                         95     99   96.0%
+  Linhas não executadas: 77, 84, 92, 96
+price_extractor/reference.py                        43     43  100.0%
+price_extractor/retention.py                        78     88   88.6%
+  Linhas não executadas: 26, 29, 30, 65, 72, 73, 79, 80, 93, 99
+price_extractor/revisions.py                        67     76   88.2%
+  Linhas não executadas: 22, 29, 35, 37, 45, 48, 50, 55, 58
+price_extractor/settings.py                         51     51  100.0%
+price_extractor/tools.py                            99    110   90.0%
+  Linhas não executadas: 38, 41, 42, 58, 59, 60, 65, 88, 100, 127, 130
+
+Cobertura não prova correção e não cobre executáveis externos, OCR visual, Docker Desktop ou Windows.
+

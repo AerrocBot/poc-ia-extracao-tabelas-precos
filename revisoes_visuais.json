@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "pdf_sha256": "fde2c2e6231d186d3c362d10688bb27bd2e4346b8a8afe732d3b36aa53b07add",
+  "revisoes": [
+    {
+      "pagina": 5, "codigo": "JUC-01", "campo": "produto",
+      "originais_aceitos": ["Poltrona Jugara", "Poltrona Jucara"],
+      "valor": "Poltrona Juçara",
+      "fonte": "Página 5, imagem original, conferência visual do nome",
+      "responsavel_tecnico": "Revisão técnica assistida da amostra; identidade comercial não informada"
+    },
+    {
+      "pagina": 5, "codigo": "CAL-01", "campo": "produto",
+      "originais_aceitos": ["Mesa de centro Calcario"],
+      "valor": "Mesa de centro Calcário",
+      "fonte": "Página 5, imagem original, conferência visual do nome",
+      "responsavel_tecnico": "Revisão técnica assistida da amostra; identidade comercial não informada"
+    },
+    {
+      "pagina": 5, "codigo": "CAL-01", "campo": "acabamento",
+      "originais_aceitos": ["Freijé", "Freijo", "Freijô"],
+      "valor": "Freijó",
+      "fonte": "Página 5, imagem original, primeiro acabamento",
+      "responsavel_tecnico": "Revisão técnica assistida da amostra; identidade comercial não informada"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ambiente": "Linux",
+  "python": "3.12.16",
+  "amostra": {
+    "paginas": 5,
+    "registros": 105,
+    "repeticoes": 3,
+    "tempos_segundos": [
+      4.799,
+      4.264,
+      4.519
+    ],
+    "mediana_segundos": 4.519,
+    "inclui": "leitura, OCR, validação; não inclui exportação"
+  },
+  "lote_sintetico": {
+    "registros": 5000,
+    "tempo_validacao_segundos": 0.02511,
+    "inclui": "apenas validação em memória, sem PDF/OCR ou escrita"
+  },
+  "limite_operacional": "50 MiB / 50 páginas; 90 s por subprocesso",
+  "qualificacao": "Medição exploratória em Linux; sem extrapolação para SLAs ou PDFs grandes."
+}

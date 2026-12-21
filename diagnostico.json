@@ -1,0 +1,38 @@
+{
+  "versoes_executaveis": {
+    "pdfinfo": "pdfinfo version 26.05.0",
+    "pdftotext": "pdftotext version 25.03.0",
+    "pdftoppm": "pdftoppm version 26.05.0",
+    "tesseract": "tesseract 5.5.0"
+  },
+  "executaveis": {
+    "pdfinfo": "/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/override/pdfinfo",
+    "pdftotext": "/usr/bin/pdftotext",
+    "pdftoppm": "/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/override/pdftoppm",
+    "tesseract": "/usr/bin/tesseract"
+  },
+  "xlsxwriter": "3.3.5",
+  "idiomas_ocr": [
+    "eng",
+    "osd"
+  ],
+  "idioma_selecionado": "eng",
+  "run_id": "09ba00501bdf455f939057f290e0dbeb",
+  "log": "execucao_09ba00501bdf455f939057f290e0dbeb.jsonl",
+  "estrategia": {
+    "modo": "local",
+    "provedor": null,
+    "modelo": null,
+    "envio_externo_autorizado": false,
+    "timeout_s": null,
+    "max_output_tokens": null,
+    "contrato_api": null
+  },
+  "arquivo_env_carregado": false,
+  "compatibilidade_python": {
+    "versao_python": "3.12.16",
+    "status": "referencia",
+    "referencia_testada": "Python 3.12.16 (Linux)",
+    "versao_minima": "3.10"
+  }
+}

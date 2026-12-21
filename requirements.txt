@@ -1,0 +1,2 @@
+# Biblioteca Python de exportação XLSX usada e testada nesta versão
+XlsxWriter==3.3.5

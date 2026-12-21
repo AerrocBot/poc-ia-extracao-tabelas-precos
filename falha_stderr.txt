@@ -1,0 +1,1 @@
+ERRO [2]: PDF não encontrado: inexistente.pdf. Log: /workspace/scratch/4f2c53ba9f71/work/prototipo_v4_1_5/logs/execucao_00f173d35cd240a59aab2b84645dee97.jsonl

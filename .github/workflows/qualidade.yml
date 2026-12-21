@@ -1,0 +1,83 @@
+name: Qualidade e regressão
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependências
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-por
+          python -m pip install -r requirements-quality.txt
+      - name: Sintaxe e lint de corretude
+        run: |
+          python -m compileall -q extrair.py price_extractor
+          ruff check --select E9,F63,F7,F82 extrair.py price_extractor test_*.py
+      - name: Testes com cobertura de linhas e ramificações (sem chave)
+        env:
+          PRECO_MODO: local
+          PRECO_AUTORIZAR_ENVIO: '0'
+        run: python medir_cobertura.py --backend coverage
+      - name: Auditoria de dependências de runtime
+        run: pip-audit -r requirements.txt
+      - name: Relatório Bandit
+        run: bandit -r price_extractor extrair.py -ll -ii
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura
+          path: cobertura/
+  compatibilidade-python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11', '3.13', '3.14', '3.15']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Dependências de execução
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-por
+          python -m pip install -r requirements.txt
+      - name: Testes de regressão por versão (sem chave)
+        env:
+          PRECO_MODO: local
+          PRECO_AUTORIZAR_ENVIO: '0'
+        run: python -m unittest discover -v
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build e execução offline
+        run: |
+          docker build -t tabela-precos:v4.1.5 .
+          docker run --rm --network none --entrypoint python tabela-precos:v4.1.5 /app/verificar_usuario.py
+          docker run --rm --network none tabela-precos:v4.1.5 --diagnostico
+          docker run --rm --network none --entrypoint python tabela-precos:v4.1.5 -m unittest discover -v
+          docker run --rm --network none tabela-precos:v4.1.5 > extracao_ci.json
+          python -c 'import json; assert json.load(open("extracao_ci.json"))["total_linhas"] == 105'
+      - name: Inventário de pacotes
+        run: docker run --rm --entrypoint cat tabela-precos:v4.1.5 /app/pacotes-sistema.tsv > pacotes-sistema.tsv
+      - name: Escanear imagem com Trivy
+        # Imagem do scanner também deve ser homologada/pinada por digest no ambiente corporativo.
+        run: |
+          mkdir -p imagem_scan
+          docker save tabela-precos:v4.1.5 -o imagem_scan/imagem.tar
+          docker run --rm -v "$PWD/imagem_scan:/scan:ro" aquasec/trivy:0.69.0 image --input /scan/imagem.tar --severity HIGH,CRITICAL --exit-code 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docker-evidencias
+          path: |
+            extracao_ci.json
+            pacotes-sistema.tsv

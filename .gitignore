@@ -1,0 +1,71 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+resultado*/
+.*.tmp-*/
+.*.lock
+
+saida/
+execucao.json
+logs/
+cobertura/
+.coverage
+validacao_docker_*/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+validacao_ia_*/
+imagem_scan/
+
+.venv*/
+
+# Credenciais e configurações privadas
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# Ambiente virtual Python
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Arquivos temporários
+*.tmp
+*.bak
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs de execuções locais
+logs/
+*.log
+
+# Resultados de testes locais com IA
+resultado_teste_ia*/
+
+# Cobertura temporária
+.coverage
+.coverage.*
+htmlcov/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
