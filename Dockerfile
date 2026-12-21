@@ -1,16 +1,12 @@
-# Docker Hub index digest, Python 3.12.16 slim-bookworm (consultado 21/12/2026).
-ARG PYTHON_BASE=python:3.12.16-slim-bookworm@sha256:98cf8a2fa29362c1e5e12f3dd2f8c664a983f97a1cb73b6f068ce8c10ff80fc2
+# Base Alpine: validar compatibilidade OCR e regressão no CI antes do merge.
+ARG PYTHON_BASE=python:3.12-alpine
 FROM ${PYTHON_BASE}
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PRECO_OUTPUT_ROOT=/dados
-# Instala versões disponíveis nos repositórios Debian, incluindo atualizações de segurança.
-# O inventário abaixo registra as versões efetivamente instaladas.
-RUN apt-get update \
-    && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-por tesseract-ocr-osd \
-    && rm -rf /var/lib/apt/lists/* \
-    && groupadd --gid 10001 app && useradd --uid 10001 --gid 10001 --no-create-home app \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache poppler-utils tesseract-ocr tesseract-ocr-data-eng tesseract-ocr-data-por tesseract-ocr-data-osd \
+    && addgroup -g 10001 app && adduser -D -H -u 10001 -G app app \
     && mkdir /app /dados && chown 10001:10001 /dados \
-    && dpkg-query -W > /app/pacotes-sistema.tsv
+    && apk info -v > /app/pacotes-sistema.tsv
 WORKDIR /app
 COPY requirements.txt requirements-dev.txt ./
 ARG INSTALL_DEV=0
