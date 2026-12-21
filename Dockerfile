@@ -2,13 +2,11 @@
 ARG PYTHON_BASE=python:3.12.16-slim-bookworm@sha256:98cf8a2fa29362c1e5e12f3dd2f8c664a983f97a1cb73b6f068ce8c10ff80fc2
 FROM ${PYTHON_BASE}
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PRECO_OUTPUT_ROOT=/dados
-# Pacotes diretos fixados nas versões Debian Bookworm; transitivas registradas.
-# Atualize conscientemente args quando uma atualização de segurança estiver disponível.
-ARG POPPLER_VERSION=22.12.0-2+deb12u3
-ARG TESSERACT_VERSION=5.3.0-2
-ARG TESSERACT_LANG_VERSION=1:4.1.0-2
+# Instala versões disponíveis nos repositórios Debian, incluindo atualizações de segurança.
+# O inventário abaixo registra as versões efetivamente instaladas.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends "poppler-utils=${POPPLER_VERSION}" "tesseract-ocr=${TESSERACT_VERSION}" "tesseract-ocr-eng=${TESSERACT_LANG_VERSION}" "tesseract-ocr-por=${TESSERACT_LANG_VERSION}" "tesseract-ocr-osd=${TESSERACT_LANG_VERSION}" \
+    && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-por tesseract-ocr-osd \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 app && useradd --uid 10001 --gid 10001 --no-create-home app \
     && mkdir /app /dados && chown 10001:10001 /dados \

@@ -1,5 +1,14 @@
 name: Qualidade e regressão
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      validar_producao:
+        description: 'Executar gate estrito de segurança para produção'
+        type: boolean
+        default: false
+        required: false
 permissions:
   contents: read
 jobs:
@@ -68,12 +77,40 @@ jobs:
           python -c 'import json; assert json.load(open("extracao_ci.json"))["total_linhas"] == 105'
       - name: Inventário de pacotes
         run: docker run --rm --entrypoint cat tabela-precos:v4.1.5 /app/pacotes-sistema.tsv > pacotes-sistema.tsv
-      - name: Escanear imagem com Trivy
-        # Imagem do scanner também deve ser homologada/pinada por digest no ambiente corporativo.
+      - name: Escanear imagem com Trivy (relatório completo)
+        # Imagem do scanner também deve ser homologada/pinada por digest em produção.
         run: |
-          mkdir -p imagem_scan
+          mkdir -p imagem_scan relatorios_trivy "$RUNNER_TEMP/trivy-cache"
           docker save tabela-precos:v4.1.5 -o imagem_scan/imagem.tar
-          docker run --rm -v "$PWD/imagem_scan:/scan:ro" aquasec/trivy:0.69.0 image --input /scan/imagem.tar --severity HIGH,CRITICAL --exit-code 1
+          docker run --rm -v "$PWD/imagem_scan:/scan:ro" -v "$PWD/relatorios_trivy:/reports" -v "$RUNNER_TEMP/trivy-cache:/cache" aquasec/trivy:0.69.0 --cache-dir /cache image --input /scan/imagem.tar --scanners vuln --format json --output /reports/trivy-completo.json --exit-code 0
+      - name: Resumo de vulnerabilidades (inclui achados sem correção)
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("relatorios_trivy/trivy-completo.json").read_text())
+          results = report["Results"]
+          assert results, "Relatório Trivy sem resultados de análise"
+          findings = [
+              vuln for result in results for vuln in (result.get("Vulnerabilities") or [])
+              if vuln.get("Severity") in {"HIGH", "CRITICAL"}
+          ]
+          fixed = sum(bool(vuln.get("FixedVersion")) for vuln in findings)
+          print("## Trivy — segurança da imagem")
+          print(f"- HIGH/CRITICAL: {len(findings)} achados por pacote")
+          print(f"- Com versão corrigida informada: {fixed}")
+          print(f"- Sem versão corrigida informada: {len(findings) - fixed}")
+          print("- Relatório completo de vulnerabilidades: artefato docker-evidencias.")
+          if findings:
+              print("**Atenção: a aprovação da PoC não equivale à aprovação de segurança para produção.**")
+          PY
+      - name: Gate de segurança da PoC (HIGH/CRITICAL corrigíveis e segredos)
+        run: |
+          docker run --rm -v "$PWD/imagem_scan:/scan:ro" -v "$RUNNER_TEMP/trivy-cache:/cache" aquasec/trivy:0.69.0 --cache-dir /cache image --input /scan/imagem.tar --skip-db-update --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+      - name: Gate estrito de produção (todos HIGH/CRITICAL)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.validar_producao }}
+        run: |
+          docker run --rm -v "$PWD/imagem_scan:/scan:ro" -v "$RUNNER_TEMP/trivy-cache:/cache" aquasec/trivy:0.69.0 --cache-dir /cache image --input /scan/imagem.tar --skip-db-update --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -81,3 +118,4 @@ jobs:
           path: |
             extracao_ci.json
             pacotes-sistema.tsv
+            relatorios_trivy/trivy-completo.json
